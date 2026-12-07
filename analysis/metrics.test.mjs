@@ -140,7 +140,8 @@ test('mergeSmallUnordered: the smallest group under 100 joins the next-smallest'
 test('disagreement count: who is higher on each side, and who won', () => {
   const b = (seedA, seedB, ratingA, ratingB, aWon, extra = {}) => ({ p: 0.5, seedA, seedB, ratingA, ratingB, aWon, ...extra });
   const d = disagreement([
-    b(1, 5, 1600, 1500, true),                       // both pick A: agree
+    b(1, 5, 1600, 1500, true),                       // both pick A: agree; A won
+    b(1, 5, 1600, 1500, false),                      // both pick A: agree; B won
     b(1, 5, 1500, 1600, true),                       // FeNZ picks A, rating picks B; A won
     b(7, 2, 1700, 1650, true),                       // FeNZ picks B, rating picks A; A won
     b(7, 2, 1700, 1650, false),                      // the same disagreement; B won
@@ -150,7 +151,7 @@ test('disagreement count: who is higher on each side, and who won', () => {
     b(4, 4, 1500, 1600, true),                       // equal seeds: left out
   ]);
   assert.deepEqual(d, {
-    total: 8, unranked: 2, equalSeed: 1, equalRating: 1, agree: 1, disagree: 3, fenzHigherWon: 2, fsnzHigherWon: 1,
+    total: 9, unranked: 2, equalSeed: 1, equalRating: 1, agree: 2, agreePickWon: 1, disagree: 3, fenzHigherWon: 2, fsnzHigherWon: 1,
   });
   assert.equal(d.fenzHigherWon + d.fsnzHigherWon, d.disagree);
   assert.equal(d.unranked + d.equalSeed + d.equalRating + d.agree + d.disagree, d.total);

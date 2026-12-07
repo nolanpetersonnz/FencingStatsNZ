@@ -371,6 +371,11 @@ const noRank = coverage.filter((c) => c.status === 'no Rank shown');
 // so that no choice about the seeding is made after seeing part of the result.
 const seedingComplete = seeding.entered && notEntered.length === 0;
 const isDisagreement = (r) => M.disagreement([r]).disagree === 1;
+// How often one system's pick won over the agreement and disagreement bouts together.
+const pickWon = (r, wonWhereTheyDisagree) => {
+  const n = r.agree + r.disagree, won = r.agreePickWon + wonWhereTheyDisagree;
+  return `${int(won)} of ${int(n)} (${pct(n ? won / n : null)})`;
+};
 const seedingTable = [], seedingStreams = [];
 for (const [subset, pick] of seedingComplete ? SUBSETS : []) {
   const rows = pick(testRows);
@@ -421,7 +426,7 @@ writeCsv('headline.csv', ['subset', 'set', ...H], headlineRows);
 writeCsv('site_method_on_test_set.csv', ['subset', ...H], siteMethodTest);
 writeCsv('calibration.csv', ['subset', 'band', 'n', 'predicted', 'observed', 'bands_merged'], calibration);
 writeCsv('seeding_coverage.csv', ['competition', 'weapon', 'label', 'entrants', 'on_ftl', 'seeded', 'ranked', 'same_rank', 'status', 'counted', 'both_ranked', 'same_rank_bouts'], seeding.entered ? coverage : []);
-writeCsv('seeding_disagreement.csv',['subset', 'counted', 'no_seeding', 'unranked', 'equalSeed', 'equalRating', 'agree', 'disagree', 'fenzHigherWon', 'fsnzHigherWon'], seedingTable);
+writeCsv('seeding_disagreement.csv',['subset', 'counted', 'no_seeding', 'unranked', 'equalSeed', 'equalRating', 'agree', 'agreePickWon', 'disagree', 'fenzHigherWon', 'fsnzHigherWon'], seedingTable);
 writeCsv('seeding_disagreement_by_stream.csv', ['subset', 'stream', 'disagree', 'fenzHigherWon', 'fsnzHigherWon'], seedingStreams);
 writeCsv('rating_gap.csv', ['subset', 'band', 'n', 'predicted', 'observed', 'bands_merged'], gap);
 writeCsv('rating_level.csv', ['subset', 'band', 'n', 'predicted', 'observed', 'bands_merged'], level);
@@ -595,7 +600,10 @@ if (!seeding.entered) {
     ['**Disagreement bouts**', ...seedingTable.map((r) => `**${int(r.disagree)}**`)],
     ['FeNZ-higher fencer won', ...seedingTable.map((r) => `${int(r.fenzHigherWon)} (${pct(r.disagree ? r.fenzHigherWon / r.disagree : null)})`)],
     ['FencingStatsNZ-higher fencer won', ...seedingTable.map((r) => `${int(r.fsnzHigherWon)} (${pct(r.disagree ? r.fsnzHigherWon / r.disagree : null)})`)],
+    ['FeNZ ranking\'s pick won, agreement and disagreement bouts together', ...seedingTable.map((r) => pickWon(r, r.fenzHigherWon))],
+    ['FencingStatsNZ rating\'s pick won, agreement and disagreement bouts together', ...seedingTable.map((r) => pickWon(r, r.fsnzHigherWon))],
   ], [1, 2]));
+  add('The last two rows count every bout where the ranking and the rating each pick a fencer. In an agreement bout the two share one pick, so it counts for both or for neither.');
   if (testRows.filter(bothRanked).every((r) => r.established)) add('Every bout with both fencers ranked is an established bout, so the two columns are the same from "Ranking and rating pick the same fencer" down.');
   add('Disagreement bouts by stream:');
   add(table(['', 'Stream', 'Disagreement bouts', 'FeNZ-higher won', 'FencingStatsNZ-higher won'], seedingStreams.map((r) => [r.subset, r.stream, int(r.disagree),
