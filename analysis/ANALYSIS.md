@@ -179,7 +179,7 @@ Commits since then that touch the settings file, the engine or the pipeline:
 
 | What | Commit |
 | --- | --- |
-| Analysis code, this run | `a10871ea4b6180461b1aaf9cf42763220d7c8f6f` |
+| Analysis code, this run | `4fc375dc7d34545101ac878a97a3096815d26e10` |
 | Rating code (`constants.js`, `glicko2.js`, `pipeline.js`) | `218aa0faa0daa6854309854f91ad842e219710e6` |
 | Data (`ingest/bouts.csv`, `ingest/bouts_portal.csv`) | `7c7e6f7921b17f59841fc58476c965a4d7253dcb` |
 | `PREREGISTRATION.md` | `d981950768df40454d2c06be0c7cb70a6a7adacd` |
@@ -254,6 +254,10 @@ Test set only. In each bout the FeNZ-higher fencer is the one with the lower see
 | **Disagreement bouts** | **126** | **126** |
 | FeNZ-higher fencer won | 58 (46.0%) | 58 (46.0%) |
 | FencingStatsNZ-higher fencer won | 68 (54.0%) | 68 (54.0%) |
+| FeNZ ranking's pick won, agreement and disagreement bouts together | 478 of 649 (73.7%) | 478 of 649 (73.7%) |
+| FencingStatsNZ rating's pick won, agreement and disagreement bouts together | 488 of 649 (75.2%) | 488 of 649 (75.2%) |
+
+The last two rows count every bout where the ranking and the rating each pick a fencer. In an agreement bout the two share one pick, so it counts for both or for neither.
 
 Every bout with both fencers ranked is an established bout, so the two columns are the same from "Ranking and rating pick the same fencer" down.
 
