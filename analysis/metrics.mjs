@@ -148,10 +148,11 @@ export function mergeSmallUnordered(groups, min = 100) {
 //   equalSeed        left out: both have the same seed number
 //   equalRating      not a disagreement: both have the same rating
 //   agree            both pick the same fencer
+//   agreePickWon     of those, the bouts that fencer won
 //   disagree         the two pick different fencers
 //   fenzHigherWon, fsnzHigherWon   who won the disagreement bouts
 export function disagreement(rows) {
-  const out = { total: rows.length, unranked: 0, equalSeed: 0, equalRating: 0, agree: 0, disagree: 0, fenzHigherWon: 0, fsnzHigherWon: 0 };
+  const out = { total: rows.length, unranked: 0, equalSeed: 0, equalRating: 0, agree: 0, agreePickWon: 0, disagree: 0, fenzHigherWon: 0, fsnzHigherWon: 0 };
   const seeded = (seed, ranked) => ranked !== false && Number.isFinite(seed);
   for (const r of rows) {
     if (!seeded(r.seedA, r.rankedA) || !seeded(r.seedB, r.rankedB)) { out.unranked++; continue; }
@@ -159,7 +160,7 @@ export function disagreement(rows) {
     if (r.ratingA === r.ratingB) { out.equalRating++; continue; }
     const fenzPicksA = r.seedA < r.seedB;
     const fsnzPicksA = r.ratingA > r.ratingB;
-    if (fenzPicksA === fsnzPicksA) { out.agree++; continue; }
+    if (fenzPicksA === fsnzPicksA) { out.agree++; if (fenzPicksA === r.aWon) out.agreePickWon++; continue; }
     out.disagree++;
     if (fenzPicksA === r.aWon) out.fenzHigherWon++;
     else out.fsnzHigherWon++;
